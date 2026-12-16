@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PRIMA — Administration</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/admin.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap app-bar">
+      <div class="brand"><strong>PRIMA</strong><span>Parc automobile</span></div>
+      <nav class="app-nav" aria-label="Navigation principale">
+        <a href="/">Collecte</a>
+        <a href="/admin" aria-current="page">Administration</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap admin-page">
+    <section class="panel admin-login" id="login-panel" aria-labelledby="login-title" hidden>
+      <div class="login-content">
+        <h1 id="login-title">Connexion administrateur</h1>
+        <p class="admin-subtitle">Accédez au suivi des saisies et à l’export des justificatifs PRIMA.</p>
+        <form id="login-form" action="/api/admin/connexion" method="post">
+          <label for="admin-user">Identifiant</label>
+          <input id="admin-user" name="identifiant" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="256">
+          <label for="admin-password">Mot de passe</label>
+          <div class="password-field">
+            <input id="admin-password" name="mot_de_passe" type="password" autocomplete="current-password" required maxlength="256">
+            <button id="password-toggle" type="button" aria-controls="admin-password" aria-label="Afficher le mot de passe">Afficher</button>
+          </div>
+          <p id="login-message" class="admin-message" role="status" hidden></p>
+          <button class="primary" id="login-submit" type="submit">Se connecter</button>
+        </form>
+      </div>
+      <div class="login-photo"><img src="/parc-automobile.webp" alt="" width="1080" height="1350" decoding="async"></div>
+    </section>
+    <section id="dashboard" aria-labelledby="dashboard-title" hidden>
+      <div class="admin-navigation">
+        <nav id="admin-nav" aria-label="Rubriques de l’administration">
+          <a href="#suivi" data-view="suivi">Suivi</a>
+          <a href="#parc" data-view="parc">Parc</a>
+          <a href="#justificatifs" data-view="justificatifs">Justificatifs</a>
+        </nav>
+        <div class="actions">
+          <button type="button" id="admin-refresh">Actualiser</button>
+          <button type="button" id="logout">Se déconnecter</button>
+        </div>
+      </div>
+      <div class="page-heading admin-heading"><h1 id="dashboard-title" tabindex="-1">Suivi de la collecte</h1></div>
+      <p id="dashboard-message" class="admin-message" role="status" hidden></p>
+      <section class="panel admin-parc" id="admin-parc" data-admin-page="parc" aria-labelledby="parc-title" hidden>
+        <div class="section-heading"><h2 id="parc-title">Données de référence</h2></div>
+        <form class="parc-search" id="parc-search">
+          <div class="admin-field"><label for="parc-query">Rechercher un véhicule</label><input id="parc-query" type="search" maxlength="200" placeholder="Immatriculation, modèle, Structure/CI ou identifiant"></div>
+          <button type="submit">Rechercher</button>
+        </form>
+        <p id="parc-notice" class="hint" role="status" hidden></p>
+        <ul id="parc-results" class="parc-results"></ul>
+        <div class="section-heading parc-pagination">
+          <p id="parc-count" class="muted" aria-live="polite"></p>
+          <div class="actions"><button id="parc-prev" type="button" disabled>Précédent</button><button id="parc-next" type="button" disabled>Suivant</button></div>
+        </div>
+      </section>
+      <dialog class="parc-dialog" id="parc-dialog" aria-labelledby="parc-dialog-title">
+        <form id="parc-editor" method="dialog">
+          <h2 id="parc-dialog-title">Modifier le véhicule</h2>
+          <p class="muted" id="parc-vehicle-id"></p>
+          <div class="parc-fields">
+            <label class="admin-field">Véhicule<input name="vehicule" required maxlength="200"></label>
+            <label class="admin-field">Structure/CI<input name="structure_ci" required maxlength="403"></label>
+            <label class="admin-field">Direction principale<input name="direction_principale" maxlength="200"></label>
+            <label class="admin-field">Immatriculation définitive<input name="immatriculation" maxlength="200"></label>
+            <label class="admin-field">Immatriculation provisoire<input name="immatriculation_provisoire" maxlength="200"></label>
+            <label class="admin-field">Matricule conducteur<input name="matricule_conducteur" maxlength="200"></label>
+            <label class="admin-field">N° de permis<input name="numero_permis" maxlength="200"></label>
+          </div>
+          <p id="parc-editor-error" class="admin-message" role="status" hidden></p>
+          <div class="actions"><button id="parc-cancel" type="button">Annuler</button><button id="parc-save" class="primary" type="submit">Enregistrer</button></div>
+        </form>
+      </dialog>
+      <section class="panel admin-documents" data-admin-page="justificatifs" aria-labelledby="archive-title" hidden>
+        <div class="section-heading">
+          <div><h2 id="archive-title">Archive des justificatifs</h2><p class="muted" id="archive-total"></p></div>
+          <a class="action-link primary" href="/api/admin/justificatifs.zip" download>Télécharger le ZIP</a>
+        </div>
+        <dl class="archive-counts">
+          <div><dt>Cartes grises</dt><dd id="archive-cards"></dd></div>
+          <div><dt>Vignettes</dt><dd id="archive-stickers"></dd></div>
+          <div><dt>Récépissés provisoires</dt><dd id="archive-receipts"></dd></div>
+        </dl>
+        <p class="hint">Le ZIP contient les justificatifs de tout le parc et un index CSV pour les retrouver par véhicule.</p>
+      </section>
+      <div data-admin-page="suivi" hidden>
+      <div class="admin-summary" id="summary"></div>
+      <section class="panel admin-progress" aria-labelledby="progress-title">
+        <div class="section-heading"><h2 id="progress-title">Progression par information</h2></div>
+        <div class="progress-groups">
+          <section aria-labelledby="field-progress-title">
+            <h3 id="field-progress-title">Informations saisies</h3>
+            <div id="field-progress" class="progress-list"></div>
+          </section>
+          <section aria-labelledby="document-progress-title">
+            <h3 id="document-progress-title">Justificatifs déposés</h3>
+            <div id="document-progress" class="progress-list"></div>
+          </section>
+        </div>
+      </section>
+      <section class="panel" aria-labelledby="direction-title">
+        <div class="section-heading admin-toolbar">
+          <div><h2 id="direction-title" tabindex="-1">Avancement par direction</h2><p id="direction-count" class="muted" aria-live="polite"></p></div>
+          <div class="direction-filters">
+            <div class="admin-field"><label for="direction-search">Direction</label><input id="direction-search" type="search" placeholder="Code ou libellé"></div>
+            <div class="admin-field"><label for="direction-metric">Information suivie</label><select id="direction-metric"></select></div>
+            <div class="admin-field" id="direction-sort-field"><label for="direction-sort">Trier par</label><select id="direction-sort"><option value="name">Direction (A–Z)</option><option value="remaining">Plus de saisies manquantes</option><option value="progress">Progression la plus faible</option></select></div>
+          </div>
+        </div>
+        <div class="table-scroll admin-table" tabindex="0" aria-label="Saisies par direction">
+          <table>
+            <thead id="direction-columns"></thead>
+            <tbody id="directions"></tbody>
+          </table>
+        </div>
+        <p class="hint">Les directions sont celles du conducteur principal dans l’export PRIMA. Les récépissés concernent les véhicules avec une immatriculation provisoire.</p>
+      </section>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

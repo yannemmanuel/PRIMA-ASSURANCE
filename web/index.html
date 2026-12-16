@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PRIMA — Collecte assurance</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap app-bar">
+      <div class="brand"><strong>PRIMA</strong><span>Parc automobile</span></div>
+      <nav class="app-nav" aria-label="Navigation principale">
+        <a href="/" aria-current="page">Collecte</a>
+        <a href="/admin">Administration</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="page-heading">
+      <h1>Collecte assurance</h1>
+      <div id="fleet-summary" class="fleet-summary" hidden><strong id="fleet-count"></strong><span>Véhicules dans le parc</span></div>
+    </div>
+    <div class="workspace">
+    <section class="panel filters" aria-labelledby="filter-title">
+      <div class="section-heading">
+        <h2 id="filter-title">Structure/CI</h2><p id="selected-count" class="count" hidden></p>
+      </div>
+      <div class="filter-search" id="search-wrap" hidden>
+        <label class="visually-hidden" for="group-search">Rechercher une valeur Structure/CI</label>
+        <input id="group-search" type="search" placeholder="Code ou libellé" autocomplete="off">
+      </div>
+      <div class="filter-tools actions"><button id="select-all" type="button">Tout sélectionner</button><button id="select-none" type="button">Effacer</button></div>
+      <div id="choices" class="choices" role="group" aria-labelledby="filter-title"></div>
+      <p id="no-match" class="hint" hidden>Aucun résultat pour cette recherche.</p>
+    </section>
+    <section class="panel vehicle-panel" aria-labelledby="vehicle-title">
+      <div class="section-heading toolbar">
+        <div><h2 id="vehicle-title">Véhicules</h2><p id="vehicle-count" role="status"></p></div>
+        <div class="actions">
+          <button id="refresh" type="button">Actualiser</button>
+          <button id="export" type="button" disabled>Exporter le CSV</button>
+          <button id="import" class="primary" type="button" disabled>Importer un CSV</button>
+          <input id="import-file" type="file" accept=".csv,text/csv" hidden>
+        </div>
+      </div>
+      <div id="vehicle-filters" class="vehicle-filters" role="group" aria-label="Filtres des véhicules" hidden>
+        <label>Véhicule ou immatriculation<input id="vehicle-search" type="search" placeholder="Modèle, plaque ou identifiant" maxlength="200" autocomplete="off"></label>
+        <label>Immatriculation<select id="registration-filter">
+          <option value="">Toutes</option><option value="definitive">Définitive</option>
+          <option value="provisional">Provisoire uniquement</option><option value="missing">Non renseignée</option>
+        </select></label>
+        <label>Informations<select id="details-filter">
+          <option value="">Toutes</option><option value="card">Référence carte grise manquante</option>
+          <option value="driver">Matricule ou permis manquant</option>
+        </select></label>
+        <label>Justificatifs<select id="document-filter">
+          <option value="">Tous</option><option value="card">Carte grise à joindre</option>
+          <option value="sticker">Vignette à joindre</option><option value="receipt">Récépissé à joindre</option>
+          <option value="attached">Au moins une pièce jointe</option>
+        </select></label>
+        <button type="button" id="clear-filters" disabled>Effacer les filtres</button>
+      </div>
+      <p id="notice" role="status" aria-live="polite" hidden></p>
+      <div id="empty-state" class="empty" role="status">
+        <p id="empty-title">Chargement du parc…</p>
+        <p id="empty"></p>
+      </div>
+      <div id="vehicle-list" class="table-scroll" tabindex="0" aria-label="Tableau des véhicules" hidden>
+        <table>
+          <thead><tr><th scope="col">Véhicule</th><th scope="col">Structure/CI</th><th scope="col">Immatriculation</th><th scope="col">Référence carte grise</th><th scope="col">Conducteur principal</th><th scope="col">Justificatifs</th><th scope="col">Saisie</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <p class="hint">Les champs de référence sont en lecture seule. Justificatifs acceptés en PDF, JPG ou PNG (10 Mo maximum).</p>
+    </section>
+    </div>
+  </main>
+</body>
+</html>

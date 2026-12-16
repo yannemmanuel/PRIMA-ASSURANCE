@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*.log
+
+# Environnements virtuels
+venv/
+.venv/
+env/
+
+# Django
+db.sqlite3
+*.sqlite3
+media/
+staticfiles/
+local_settings.py
+
+# Variables d'environnement
+.env
+.env.*
+!.env.example
+
+# Données et sauvegardes
+*.xlsx
+*.xls
+*.csv
+*.sql
+*.bak
+*.dump
+
+# Frontend
+node_modules/
+dist/
+
+# IDE
+.vscode/
+.idea/
+
+# Système
+.DS_Store
+Thumbs.db
